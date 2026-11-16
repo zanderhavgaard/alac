@@ -162,6 +162,25 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
   sudo systemctl enable libvirtd
 fi
 
+# see: https://wiki.archlinux.org/title/CUPS
+printing="
+cups
+cups-filters
+avahi
+nss-mdns
+"
+read -p "Install and enable printing (CUPS) packages? [y/n] " -n 1 -r
+echo
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+  sudo pacman --needed -S $printing
+  sudo systemctl enable cups.socket
+  sudo systemctl enable avahi-daemon.service
+  # resolve .local hostnames via mdns, needed to reach network printers by name
+  if ! grep -q mdns_minimal /etc/nsswitch.conf; then
+    sudo sed -i 's/^hosts: mymachines /hosts: mymachines mdns_minimal [NOTFOUND=return] /' /etc/nsswitch.conf
+  fi
+fi
+
 cli_tools="
 less
 wget
