@@ -109,6 +109,7 @@ wireguard-tools
 nextcloud-client
 libsecret
 gnome-keyring
+seahorse
 reflector
 devtools
 pacman-contrib
