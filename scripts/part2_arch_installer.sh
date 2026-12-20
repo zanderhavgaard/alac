@@ -80,6 +80,14 @@ pacman --noconfirm -S vim neovim git glibc base-devel openssh networkmanager net
 pmsg "Enabling NetworkManager ..."
 systemctl enable NetworkManager
 
+# enable only creates symlinks, so unlike timedatectl it works in the chroot
+pmsg "Enabling network time ..."
+systemctl enable systemd-timesyncd.service
+
+# ext4 on LUKS has no discard mount option: TRIM the SSD weekly instead
+pmsg "Enabling weekly SSD TRIM ..."
+systemctl enable fstrim.timer
+
 # ====================================================================================
 # Install ucode
 # ====================================================================================
@@ -168,12 +176,8 @@ pmsg "Adding swapfile to fstab ..."
 echo '/swapfile none swap sw 0 0' | tee -a /etc/fstab
 
 # ====================================================================================
-# Setup network time
+# Setup timezone
 # ====================================================================================
-# TODO: this bugs out b/c systemd is not started ...
-# pmsg "Enabling network time ..."
-# timedatectl set-ntp true
-
 # TODO make argument
 pmsg "Linking zoneinfo file to Copenhagen ..."
 ln -sf /usr/share/zoneinfo/Europe/Copenhagen /etc/localtime

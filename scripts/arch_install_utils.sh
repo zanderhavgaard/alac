@@ -94,7 +94,6 @@ inetutils
 lvm2
 openssh
 openssl
-ntp
 pandoc
 ufw
 playerctl
@@ -131,6 +130,14 @@ read -p "Install misc system libs/utils/backends? [y/n] " -n 1 -r
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
   sudo pacman --needed -S $system_libs_utils_misc
+  # keep the LVFS firmware metadata fresh, for fwupdmgr get-updates
+  sudo systemctl enable fwupd-refresh.timer
+  # keyboard remapping daemon
+  sudo systemctl enable keyd.service
+  # weekly mirrorlist refresh (config: /etc/xdg/reflector/reflector.conf)
+  sudo systemctl enable reflector.timer
+  # weekly pacman cache cleanup, keeps the last 3 versions of each package
+  sudo systemctl enable paccache.timer
 fi
 
 read -p "Setup defaults for UFW? [y/n] " -n 1 -r
@@ -367,6 +374,7 @@ read -p "Install assorted applications, eg. browser/terminal/email? [y/n] " -n 1
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
   sudo pacman --needed -S $applications
+  sudo systemctl enable mullvad-daemon.service
 fi
 
 android_file_transfer="
@@ -512,6 +520,8 @@ read -p "Install AUR packages using paru? [y/n] " -n 1 -r
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
   paru --needed -S $aur
+  # the netbird client daemon, instance "main" (socket /var/run/netbird/main.sock)
+  sudo systemctl enable netbird@main.service
 fi
 
 hyprland="
