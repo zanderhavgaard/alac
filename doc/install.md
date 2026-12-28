@@ -208,30 +208,34 @@ pacman -S intel-ucode
 
 ## Setup mkinitcpio
 
+The setup uses a systemd-based initramfs, which is the mkinitcpio default.
+
+Set the console keymap (the `sd-vconsole` hook reads this file)
+
+```bash
+echo "KEYMAP=us" > /etc/vconsole.conf
+```
+
 Edit the `mkinitcpio.conf` file
 
 ```bash
 nvim /etc/mkinitcpio.conf
 ```
 
-On the "HOOKS" line (line #52 or thereabouts), add "encrypt lvm2" in between "block" and "filesystems"
+On the "HOOKS" line, add "sd-encrypt lvm2" in between "block" and "filesystems"
 
 It should look similar to the following (don't copy this line in case they change it, but just add the two new items):
 
 ```
-HOOKS=(base udev autodetect modconf block encrypt lvm2 filesystems keyboard fsck)
+HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt lvm2 filesystems fsck)
 ```
 
-Create the initial ramdisk for the main kernel
+Do not add the busybox hooks `udev`, `keymap`, `consolefont` or `encrypt`: `systemd`, `sd-vconsole` and `sd-encrypt` replace them.
+
+Create the initial ramdisks for all installed kernels
 
 ```bash
-mkinitcpio -p linux
-```
-
-Creat the initial ramdisk for the lts kernel
-
-```bash
-mkinitcpio -p linux-lts
+mkinitcpio -P
 ```
 
 ## Generate Locale
@@ -276,11 +280,23 @@ GRUB_SAVEDEFAULT=true
 GRUB_DEFAULT=saved
 ```
 
-Add cryptdevice=<PARTUUID>:volgroup0 to the GRUB_CMDLINE_LINUX_DEFAULT line If using standard device naming, the option will look like this:
+Get the UUID of the LUKS partition
+
+```bash
+blkid -s UUID -o value /dev/<DEVICE PARTITION 3>
+```
+
+Add the `rd.luks` options for the `sd-encrypt` hook to the start of the GRUB_CMDLINE_LINUX_DEFAULT line, keeping whatever is already there after them. The line will look like this:
 
 ```
-cryptdevice=/dev/sda3:volgroup0:allow-discards quiet
+GRUB_CMDLINE_LINUX_DEFAULT="rd.luks.name=<LUKS UUID>=lvm rd.luks.options=discard,password-echo=no loglevel=3 quiet"
 ```
+
+- `rd.luks.name=<LUKS UUID>=lvm` unlocks the partition as `/dev/mapper/lvm`, the same name used when setting up LVM above.
+- `discard` passes TRIM through to the SSD.
+- `password-echo=no` hides the passphrase prompt's asterisks.
+
+(The old `cryptdevice=` option only works with the busybox `encrypt` hook, not with `sd-encrypt`.)
 
 Create the mount point for EFI boot
 
