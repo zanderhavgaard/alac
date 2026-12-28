@@ -146,7 +146,10 @@ pmsg "Enabling disk encryption in grub config ..."
 sed -i '/#GRUB_ENABLE_CRYPTODISK=y/s/^#//g' /etc/default/grub
 
 pmsg "Configuring GRUB for sd-encrypt ..."
-sed -i "s,GRUB_CMDLINE_LINUX_DEFAULT=\",&rd.luks.name=${LUKS_UUID}=lvm rd.luks.options=discard,password-echo=no ," /etc/default/grub
+sed -i "s|GRUB_CMDLINE_LINUX_DEFAULT=\"|&rd.luks.name=${LUKS_UUID}=lvm rd.luks.options=discard,password-echo=no |" /etc/default/grub
+
+pmsg "Removing quiet boot options to show all boot messages ..."
+sed -i -E '/^GRUB_CMDLINE_LINUX_DEFAULT=/s/ ?\b(loglevel=[0-9]+|quiet)\b//g' /etc/default/grub
 
 # ====================================================================================
 # setup EFI + grub

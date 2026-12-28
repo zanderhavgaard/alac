@@ -300,10 +300,10 @@ Get the UUID of the LUKS partition
 blkid -s UUID -o value /dev/<DEVICE PARTITION 3>
 ```
 
-Add the `rd.luks` options for the `sd-encrypt` hook to the start of the GRUB_CMDLINE_LINUX_DEFAULT line, keeping whatever is already there after them. The line will look like this:
+Add the `rd.luks` options for the `sd-encrypt` hook to the start of the GRUB_CMDLINE_LINUX_DEFAULT line, and remove `loglevel=3 quiet` so all boot messages are shown. Keep anything else that is already there. The line will look like this:
 
 ```
-GRUB_CMDLINE_LINUX_DEFAULT="rd.luks.name=<LUKS UUID>=lvm rd.luks.options=discard,password-echo=no loglevel=3 quiet"
+GRUB_CMDLINE_LINUX_DEFAULT="rd.luks.name=<LUKS UUID>=lvm rd.luks.options=discard,password-echo=no"
 ```
 
 - `rd.luks.name=<LUKS UUID>=lvm` unlocks the partition as `/dev/mapper/lvm`, the same name used when setting up LVM above.
