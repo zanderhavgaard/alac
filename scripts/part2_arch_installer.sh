@@ -111,6 +111,15 @@ echo "KEYMAP=us" >/etc/vconsole.conf
 pmsg "Configuring mkinitcpio hooks for systemd-based initramfs ..."
 sed -i 's/^HOOKS=.*/HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt lvm2 filesystems fsck)/' /etc/mkinitcpio.conf
 
+# the fallback image skips autodetect, so it includes modules for all hardware
+pmsg "Enabling fallback initramfs for linux-lts ..."
+sed -i \
+  -e "s/^PRESETS=.*/PRESETS=('default' 'fallback')/" \
+  -e "/^#PRESETS=/d" \
+  -e "s/^#fallback_image=/fallback_image=/" \
+  -e "s/^#fallback_options=/fallback_options=/" \
+  /etc/mkinitcpio.d/linux-lts.preset
+
 pmsg "Creating initial ramdisk for kernels ..."
 mkinitcpio -P
 

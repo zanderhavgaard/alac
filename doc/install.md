@@ -232,6 +232,20 @@ HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block 
 
 Do not add the busybox hooks `udev`, `keymap`, `consolefont` or `encrypt`: `systemd`, `sd-vconsole` and `sd-encrypt` replace them.
 
+Enable the fallback initramfs for `linux-lts`. It skips the `autodetect` hook, so it includes modules for all hardware and can still boot if the default image is missing one.
+
+```bash
+nvim /etc/mkinitcpio.d/linux-lts.preset
+```
+
+Set `PRESETS` and uncomment the `fallback_image` and `fallback_options` lines:
+
+```
+PRESETS=('default' 'fallback')
+fallback_image="/boot/initramfs-linux-lts-fallback.img"
+fallback_options="-S autodetect"
+```
+
 Create the initial ramdisks for all installed kernels
 
 ```bash
